@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpecServeur — Calculateur de RAM & Comparateur d'Hébergeurs Gaming</title>
+    <meta name="description" content="Calculez en 10 secondes la RAM nécessaire pour votre serveur Minecraft, Palworld, Valheim, FiveM, Rust ou ARK et comparez les meilleurs hébergeurs gaming.">
+    
+    <!-- Police Inter pour une lisibilité maximale sur mobile et PC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        bgDark: '#0f1117',
+                        cardDark: '#171a23',
+                        borderSubtle: '#262b38',
+                        accentAmber: '#f59e0b',
+                        accentEmerald: '#10b981',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Styles minimes pour le curseur (range slider) et les animations d'accordéon -->
+    <style>
+        body {
+            background-color: #0f1117;
+            color: #f3f4f6;
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* Personnalisation du slider pour une prise en main fluide sur mobile et PC */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #262b38;
+            height: 8px;
+            border-radius: 9999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #f59e0b;
+            cursor: pointer;
+            border: 3px solid #0f1117;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #f59e0b;
+            cursor: pointer;
+            border: 3px solid #0f1117;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- En-tête sobre et compact (zéro perte de place) -->
+    <header class="border-b border-[#262b38] bg-[#0f1117]/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold text-sm">
+                    S
+                </div>
+                <span class="font-bold text-lg tracking-tight text-white">Spec<span class="text-amber-400">Serveur</span></span>
+            </a>
+            <nav class="hidden sm:flex items-center gap-6 text-sm font-medium text-gray-400">
+                <a href="#calculateur" class="hover:text-white transition-colors">Calculateur</a>
+                <a href="#comparatif" class="hover:text-white transition-colors">Hébergeurs</a>
+                <a href="#reperes-ram" class="hover:text-white transition-colors">Repères RAM</a>
+                <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+            </nav>
+            <a href="#comparatif" class="text-xs sm:text-sm font-semibold bg-[#171a23] hover:bg-[#1f2430] border border-[#262b38] text-amber-400 px-3.5 py-2 rounded-lg transition-colors">
+                Voir les offres
+            </a>
+        </div>
+    </header>
+
+    <!-- Contenu principal : accès direct au calculateur au-dessus de la ligne de flottaison -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-12">
+
+        <!-- Titre ultra-concis -->
+        <section id="calculateur" class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                        Calculateur de Serveur de Jeu
+                    </h1>
+                    <p class="text-sm sm:text-base text-gray-400 mt-1">
+                        Estimez la RAM exacte pour éviter les lags et trouvez l'hébergeur adapté à votre config.
+                    </p>
+                </div>
+                <div class="inline-flex items-center gap-2 text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full self-start md:self-auto">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Calcul en temps réel
+                </div>
+            </div>
+
+            <!-- Grille principale : Paramètres à gauche, Résultat immédiat à droite -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Colonne de configuration (7 colonnes sur PC) -->
+                <div class="lg:col-span-7 bg-[#171a23] border border-[#262b38] rounded-2xl p-5 sm:p-6 space-y-7 shadow-xl">
+                    
+                    <!-- 1. Choix du jeu -->
+                    <div class="space-y-3">
+                        <label class="block text-sm font-semibold text-gray-200 uppercase tracking-wider text-xs">
+                            1. Choisissez votre jeu
+                        </label>
+                        <div id="game-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            <!-- Généré dynamiquement par JS -->
+                        </div>
+                    </div>
+
+                    <!-- 2. Nombre de joueurs simultanés -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label for="players-slider" class="text-xs font-semibold text-gray-200 uppercase tracking-wider">
+                                2. Joueurs simultanés
+                            </label>
+                            <span id="players-display" class="text-lg font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-3 py-0.5 rounded-lg">
+                                10 joueurs
+                            </span>
+                        </div>
+                        
+                        <input type="range" id="players-slider" min="2" max="60" value="10" step="1" class="w-full cursor-pointer">
+                        
+                        <!-- Boutons rapides -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <span class="text-xs text-gray-500">Accès rapide :</span>
+                            <div class="flex gap-2">
+                                <button type="button" data-players="4" class="quick-player-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-[#0f1117] border border-[#262b38] text-gray-300 hover:border-amber-500/50 hover:text-white transition-colors">4</button>
+                                <button type="button" data-players="10" class="quick-player-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-[#0f1117] border border-[#262b38] text-gray-300 hover:border-amber-500/50 hover:text-white transition-colors">10</button>
+                                <button type="button" data-players="20" class="quick-player-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-[#0f1117] border border-[#262b38] text-gray-300 hover:border-amber-500/50 hover:text-white transition-colors">20</button>
+                                <button type="button" data-players="40" class="quick-player-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-[#0f1117] border border-[#262b38] text-gray-300 hover:border-amber-500/50 hover:text-white transition-colors">40</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Niveau de mods / plugins -->
+                    <div class="space-y-3">
+                        <span class="block text-xs font-semibold text-gray-200 uppercase tracking-wider">
+                            3. Niveau de mods / plugins
+                        </span>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="mods-group">
+                            <button type="button" data-mod="vanilla" class="mod-btn text-left p-3.5 rounded-xl border transition-all">
+                                <div class="font-semibold text-sm text-white">Vanilla</div>
+                                <div class="text-xs text-gray-400 mt-0.5">Jeu de base, sans mods</div>
+                            </button>
+                            <button type="button" data-mod="light" class="mod-btn text-left p-3.5 rounded-xl border transition-all">
+                                <div class="font-semibold text-sm text-white">Mods légers</div>
+                                <div class="text-xs text-gray-400 mt-0.5">Plugins Spigot, QOL</div>
+                            </button>
+                            <button type="button" data-mod="heavy" class="mod-btn text-left p-3.5 rounded-xl border transition-all">
+                                <div class="font-semibold text-sm text-white">Gros Modpack</div>
+                                <div class="text-xs text-gray-400 mt-0.5">All The Mods, RP lourd</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4. Priorité principale -->
+                    <div class="space-y-3">
+                        <span class="block text-xs font-semibold text-gray-200 uppercase tracking-wider">
+                            4. Votre priorité principale
+                        </span>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="priority-group">
+                            <button type="button" data-priority="value" class="priority-btn text-left p-3.5 rounded-xl border transition-all">
+                                <div class="font-semibold text-sm text-white">Qualité / Prix</div>
+                                <div class="text-xs text-gray-400 mt-0.5">Meilleur budget RAM</div>
+                            </button>
+                            <button type="button" data-priority="ease" class="priority-btn text-left p-3.5 rounded-xl border transition-all">
+                                <div class="font-semibold text-sm text-white">Simplicité</div>
+                                <div class="text-xs text-gray-400 mt-0.5">Mods en 1 clic</div>
+                            </button>
+                            <button type="button" data-priority="perf" class="priority-btn text-left p-3.5 rounded-xl border transition-all">
+                                <div class="font-semibold text-sm text-white">Performance</div>
+                                <div class="text-xs text-gray-400 mt-0.5">VPS & contrôle total</div>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Colonne de résultat immédiat (5 colonnes sur PC) -->
+                <div class="lg:col-span-5 bg-[#171a23] border border-amber-500/30 rounded-2xl p-5 sm:p-6 space-y-6 shadow-xl relative overflow-hidden">
+                    <!-- Lueur discrète en haut -->
+                    <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-500 via-emerald-400 to-amber-500"></div>
+
+                    <div class="space-y-1">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                            Configuration recommandée
+                        </span>
+                        <div class="flex items-baseline gap-2.5 pt-1">
+                            <span id="result-ram" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">8 Go</span>
+                            <span class="text-base font-medium text-gray-400">de RAM conseillés</span>
+                        </div>
+                    </div>
+
+                    <!-- Indicateurs Minimum vs Confort -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-[#0f1117] border border-[#262b38] rounded-xl p-3.5">
+                            <div class="text-xs text-gray-400">Minimum viable</div>
+                            <div id="result-min-ram" class="text-lg font-bold text-gray-200 mt-0.5">6 Go</div>
+                        </div>
+                        <div class="bg-[#0f1117] border border-emerald-500/20 rounded-xl p-3.5">
+                            <div class="text-xs text-emerald-400">Zone de confort</div>
+                            <div id="result-comfort-ram" class="text-lg font-bold text-white mt-0.5">12 Go</div>
+                        </div>
+                    </div>
+
+                    <!-- Spécifications techniques conseillées -->
+                    <div class="space-y-2.5 pt-1 border-t border-[#262b38]">
+                        <div class="flex items-start gap-3 text-sm">
+                            <span class="text-amber-400 mt-0.5">⚡</span>
+                            <div>
+                                <span class="font-semibold text-gray-200">Processeur (CPU) :</span>
+                                <span id="result-cpu" class="text-gray-400"> Haute fréquence (Ryzen 9 / Xeon récent)</span>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 text-sm">
+                            <span class="text-emerald-400 mt-0.5">💾</span>
+                            <div>
+                                <span class="font-semibold text-gray-200">Stockage :</span>
+                                <span id="result-storage" class="text-gray-400"> SSD NVMe indispensable pour les sauvegardes rapides</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Explication personnalisée -->
+                    <div class="bg-[#0f1117] border border-[#262b38] rounded-xl p-4">
+                        <p id="result-explanation" class="text-sm text-gray-300 leading-relaxed">
+                            <!-- Rempli dynamiquement par JS -->
+                        </p>
+                    </div>
+
+                    <a href="#comparatif" class="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-[#0f1117] font-bold py-3.5 px-5 rounded-xl transition-colors text-sm sm:text-base shadow-lg shadow-amber-500/10">
+                        Voir les hébergeurs compatibles ↓
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Section Comparateur d'hébergeurs (3 cartes dynamiques) -->
+        <section id="comparatif" class="space-y-6 pt-2">
+            <div class="space-y-1">
+                <h2 class="text-xl sm:text-2xl font-bold text-white">
+                    Hébergeurs recommandés pour votre config
+                </h2>
+                <p id="hosting-subtitle" class="text-sm text-gray-400">
+                    Sélection mise à jour automatiquement selon votre jeu, votre RAM et votre priorité.
+                </p>
+            </div>
+
+            <!-- Grille des 3 hébergeurs -->
+            <div id="hosting-cards" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Généré dynamiquement par JS -->
+            </div>
+
+            <!-- Encart de transparence obligatoire sous les offres -->
+            <div class="bg-[#171a23]/70 border border-[#262b38] rounded-xl p-4 text-xs sm:text-sm text-gray-400 leading-relaxed flex items-start gap-3">
+                <span class="text-amber-400 text-base shrink-0">ℹ️</span>
+                <p>
+                    <strong class="text-gray-200">Transparence :</strong> Ce calculateur estime vos besoins à partir des caractéristiques techniques des jeux et des retours de la communauté, sans test en laboratoire. Certains liens présents sur cette page sont des liens affiliés : si vous commandez via ces liens, je touche une commission sans aucun surcoût pour vous.
+                </p>
+            </div>
+        </section>
+
+        <!-- Section SEO / GEO : Tableau récapitulatif RAM par jeu -->
+        <section id="reperes-ram" class="space-y-4 pt-4">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-white">
+                    Combien de RAM par jeu ? (Repères rapides)
+                </h2>
+                <p class="text-sm text-gray-400 mt-1">
+                    Valeurs moyennes constatées pour un serveur fluide entre amis (4 à 15 joueurs).
+                </p>
+            </div>
+
+            <div class="bg-[#171a23] border border-[#262b38] rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-[#0f1117]/60 border-b border-[#262b38] text-xs uppercase tracking-wider text-gray-400">
+                                <th class="py-3.5 px-4 sm:px-6 font-semibold">Jeu</th>
+                                <th class="py-3.5 px-4 sm:px-6 font-semibold">Vanilla (Base)</th>
+                                <th class="py-3.5 px-4 sm:px-6 font-semibold">Moddé / Plugins</th>
+                                <th class="py-3.5 px-4 sm:px-6 font-semibold">Point d'attention</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#262b38] text-gray-300">
+                            <tr class="hover:bg-[#1f2430]/50 transition-colors">
+                                <td class="py-3.5 px-4 sm:px-6 font-semibold text-white">Minecraft (Java)</td>
+                                <td class="py-3.5 px-4 sm:px-6">4 à 6 Go</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-amber-400 font-medium">8 à 16 Go</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-gray-400">Génération de chunks gourmande en CPU</td>
+                            </tr>
+                            <tr class="hover:bg-[#1f2430]/50 transition-colors">
+                                <td class="py-3.5 px-4 sm:px-6 font-semibold text-white">Palworld</td>
+                                <td class="py-3.5 px-4 sm:px-6">12 à 16 Go</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-amber-400 font-medium">16 à 32 Go</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-gray-400">Très gourmand en RAM dès que la map s'agrandit</td>
+                            </tr>
+                            <tr class="hover:bg-[#1f2430]/50 transition-colors">
+                                <td class="py-3.5 px-4 sm:px-6 font-semibold text-white">Valheim</td>
+                                <td class="py-3.5 px-4 sm:px-6">4 à 6 Go</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-amber-400 font-medium">6 à 8 Go</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-gray-400">Léger en RAM, privilégiez un bon ping</td>
+                            </tr>
+                            <tr class="hover:bg-[#1f2430]/50 transition-colors">
+                                <td class="py-3.5 px-4 sm:px-6 font-semibold text-white">FiveM (GTA RP)</td>
+                                <td class="py-3.5 px-4 sm:px-6">6 à 8 Go</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-amber-400 font-medium">12 à 16 Go+</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-gray-400">Les scripts RP et véhicules custom pèsent lourd</td>
+                            </tr>
+                            <tr class="hover:bg-[#1f2430]/50 transition-colors">
+                                <td class="py-3.5 px-4 sm:px-6 font-semibold text-white">Rust</td>
+                                <td class="py-3.5 px-4 sm:px-6">8 à 12 Go</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-amber-400 font-medium">12 à 16 Go+</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-gray-400">La taille de la carte dicte la RAM de base</td>
+                            </tr>
+                            <tr class="hover:bg-[#1f2430]/50 transition-colors">
+                                <td class="py-3.5 px-4 sm:px-6 font-semibold text-white">ARK: Survival Ascended</td>
+                                <td class="py-3.5 px-4 sm:px-6">12 à 16 Go</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-amber-400 font-medium">16 à 32 Go</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-gray-400">Ne descendez jamais sous 12 Go pour éviter les crashs</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section SEO / GEO : FAQ Accordéon -->
+        <section id="faq" class="space-y-4 pt-4">
+            <h2 class="text-xl sm:text-2xl font-bold text-white">
+                Questions fréquentes avant de louer un serveur
+            </h2>
+
+            <div class="space-y-3" id="faq-container">
+                <!-- Question 1 -->
+                <div class="bg-[#171a23] border border-[#262b38] rounded-xl overflow-hidden">
+                    <button type="button" class="faq-toggle w-full text-left px-5 py-4 flex items-center justify-between gap-4 font-semibold text-white text-sm sm:text-base hover:bg-[#1f2430]/50 transition-colors">
+                        <span>Quelle RAM choisir pour un serveur Minecraft moddé (Forge / Fabric) ?</span>
+                        <span class="faq-icon text-amber-400 text-xl leading-none transition-transform duration-200">+</span>
+                    </button>
+                    <div class="faq-content hidden px-5 pb-4 text-sm text-gray-400 leading-relaxed border-t border-[#262b38]/60 pt-3">
+                        Pour quelques mods légers (optimisation, mini-map, ajout de meubles) entre 4 et 8 amis, <strong>6 à 8 Go de RAM</strong> suffisent généralement. En revanche, pour un gros modpack (comme All The Mods, RLCraft ou Better MC), visez au minimum <strong>8 à 12 Go</strong> dès le départ afin d'éviter les gels lors de l'exploration de nouveaux chunks.
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="bg-[#171a23] border border-[#262b38] rounded-xl overflow-hidden">
+                    <button type="button" class="faq-toggle w-full text-left px-5 py-4 flex items-center justify-between gap-4 font-semibold text-white text-sm sm:text-base hover:bg-[#1f2430]/50 transition-colors">
+                        <span>VPS Gaming vs Hébergeur clé en main : quelle différence ?</span>
+                        <span class="faq-icon text-amber-400 text-xl leading-none transition-transform duration-200">+</span>
+                    </button>
+                    <div class="faq-content hidden px-5 pb-4 text-sm text-gray-400 leading-relaxed border-t border-[#262b38]/60 pt-3">
+                        Un <strong>hébergeur clé en main</strong> (comme Apex Hosting ou Shockbyte) pré-installe le jeu et propose des modpacks en 1 clic : c'est idéal si vous voulez jouer en 5 minutes sans toucher à la technique. Un <strong>VPS Gaming</strong> (comme les offres Game Panel de Hostinger) offre souvent plus de RAM et de puissance brute pour le même prix, et permet d'héberger plusieurs jeux, mais demande parfois un peu plus de prise en main pour les configurations avancées.
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="bg-[#171a23] border border-[#262b38] rounded-xl overflow-hidden">
+                    <button type="button" class="faq-toggle w-full text-left px-5 py-4 flex items-center justify-between gap-4 font-semibold text-white text-sm sm:text-base hover:bg-[#1f2430]/50 transition-colors">
+                        <span>Peut-on augmenter la RAM de son forfait plus tard sans perdre sa partie ?</span>
+                        <span class="faq-icon text-amber-400 text-xl leading-none transition-transform duration-200">+</span>
+                    </button>
+                    <div class="faq-content hidden px-5 pb-4 text-sm text-gray-400 leading-relaxed border-t border-[#262b38]/60 pt-3">
+                        Oui, la grande majorité des hébergeurs permettent de passer au forfait supérieur (upgrade) directement depuis votre espace client, en ne payant que la différence au prorata. Vos sauvegardes et votre monde sont conservés, mais il est toujours prudent de télécharger une copie de sauvegarde (backup) avant de lancer la migration.
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="bg-[#171a23] border border-[#262b38] rounded-xl overflow-hidden">
+                    <button type="button" class="faq-toggle w-full text-left px-5 py-4 flex items-center justify-between gap-4 font-semibold text-white text-sm sm:text-base hover:bg-[#1f2430]/50 transition-colors">
+                        <span>La localisation du serveur a-t-elle un gros impact sur le ping ?</span>
+                        <span class="faq-icon text-amber-400 text-xl leading-none transition-transform duration-200">+</span>
+                    </button>
+                    <div class="faq-content hidden px-5 pb-4 text-sm text-gray-400 leading-relaxed border-t border-[#262b38]/60 pt-3">
+                        Oui, c'est un critère essentiel. Si vos joueurs sont en France, en Belgique ou en Suisse, sélectionnez impérativement un datacenter en <strong>Europe de l'Ouest</strong> (Paris, Francfort, Amsterdam ou Londres) lors de la commande. Un serveur situé aux États-Unis ajoutera facilement 80 à 120 ms de latence, ce qui se ressent immédiatement sur des jeux comme Rust, Valheim ou FiveM.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pied de page avec rappel de transparence -->
+    <footer class="border-t border-[#262b38] bg-[#0f1117] mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-4">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="font-bold text-base text-white">
+                    Spec<span class="text-amber-400">Serveur</span>
+                    <span class="text-xs font-normal text-gray-500 ml-2">Outil gratuit d'estimation serveur</span>
+                </div>
+                <div class="text-xs text-gray-500">
+                    © <span id="current-year">2026</span> SpecServeur. Tous droits réservés.
+                </div>
+            </div>
+            <p class="text-xs text-gray-500 leading-relaxed border-t border-[#262b38]/60 pt-4">
+                Transparence : Ce calculateur estime vos besoins à partir des caractéristiques techniques des jeux et des retours de la communauté, sans test en laboratoire. Certains liens présents sur cette page sont des liens affiliés : si vous commandez via ces liens, je touche une commission sans aucun surcoût pour vous.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Logique de l'application -->
+    <script>
+        /* ==========================================================================
+           CONFIGURATION DES LIENS D'AFFILIATION
+           Remplacez simplement les URLs ci-dessous par vos vrais liens affiliés.
+           ========================================================================== */
+        const AFFILIATE_LINKS = {
+            hostinger: "https://www.hostinger.fr/hebergement-serveur-jeux", // Remplacez par votre lien affilié Hostinger
+            apex: "https://apexminecrafthosting.com/",                      // Remplacez par votre lien affilié Apex Hosting
+            shockbyte: "https://shockbyte.com/"                             // Remplacez par votre lien affilié Shockbyte
+        };
+
+        /* ==========================================================================
+           DONNÉES DES JEUX & LOGIQUE DE CALCUL
+           ========================================================================== */
+        const GAMES = {
+            minecraft: {
+                id: "minecraft",
+                name: "Minecraft (Java)",
+                icon: "⛏️",
+                baseRam: 4,
+                ramPerPlayer: 0.12,
+                modMultipliers: { vanilla: 1.0, light: 1.45, heavy: 2.2 },
+                cpuNote: "CPU monocœur très rapide (indispensable pour les ticks)",
+                storageNote: "SSD NVMe recommandé pour charger les chunks sans lag",
+                tips: {
+                    vanilla: "En Vanilla, Minecraft reste raisonnable en RAM, mais privilégiez un processeur à haute fréquence pour éviter les ralentissements quand les joueurs explorent.",
+                    light: "Avec des plugins (Spigot/Paper) ou des mods QOL, une marge de RAM évite les micro-freezes lors des sauvegardes automatiques.",
+                    heavy: "Les gros modpacks (Forge/Fabric) consomment énormément de mémoire dès le démarrage. Ne sous-estimez pas la RAM pour éviter les crashs."
+                }
+            },
+            palworld: {
+                id: "palworld",
+                name: "Palworld",
+                icon: "🐾",
+                baseRam: 12,
+                ramPerPlayer: 0.35,
+                modMultipliers: { vanilla: 1.0, light: 1.2, heavy: 1.45 },
+                cpuNote: "Processeur multicœur rapide (Ryzen 9 / EPYC conseillé)",
+                storageNote: "SSD NVMe obligatoire (sauvegardes lourdes et fréquentes)",
+                tips: {
+                    vanilla: "Palworld est connu pour sa forte consommation de RAM qui augmente au fil des jours de jeu. 12 à 16 Go constituent la base saine.",
+                    light: "Avec quelques réglages ou mods légers, prévoyez de la marge pour encaisser les bases multiples et les Pals actifs.",
+                    heavy: "Un serveur Palworld fortement moddé avec beaucoup de joueurs demande une machine solide (16 à 32 Go) pour rester stable."
+                }
+            },
+            valheim: {
+                id: "valheim",
+                name: "Valheim",
+                icon: "🛡️",
+                baseRam: 4,
+                ramPerPlayer: 0.1,
+                modMultipliers: { vanilla: 1.0, light: 1.35, heavy: 1.75 },
+                cpuNote: "CPU moderne standard suffisant, priorité au réseau (ping)",
+                storageNote: "SSD NVMe pour des temps de sauvegarde imperceptibles",
+                tips: {
+                    vanilla: "Valheim est bien optimisé côté serveur : 4 à 6 Go suffisent largement pour jouer entre amis sans ralentissement.",
+                    light: "Avec Valheim Plus ou des mods de confort, 6 à 8 Go garantissent une excellente fluidité même autour des grosses constructions.",
+                    heavy: "Les gros packs de mods (nouveaux biomes, monstres) augmentent la charge mémoire : visez le palier supérieur pour rester tranquille."
+                }
+            },
+            fivem: {
+                id: "fivem",
+                name: "FiveM (GTA RP)",
+                icon: "🚓",
+                baseRam: 6,
+                ramPerPlayer: 0.22,
+                modMultipliers: { vanilla: 1.0, light: 1.4, heavy: 2.0 },
+                cpuNote: "CPU haute fréquence + protection Anti-DDoS gaming requise",
+                storageNote: "SSD NVMe rapide pour le streaming des mappings et véhicules",
+                tips: {
+                    vanilla: "Pour une base FiveM légère entre amis, 6 à 8 Go permettent de faire tourner les ressources essentielles proprement.",
+                    light: "Un serveur RP avec scripts classiques (ESX/QBCore) demande de la stabilité CPU et une RAM confortable pour éviter les désynchronisations.",
+                    heavy: "Un gros serveur RP chargé en mappings, vêtements et véhicules custom nécessite un VPS ou un forfait costaud (12 à 24 Go) et un bon processeur."
+                }
+            },
+            rust: {
+                id: "rust",
+                name: "Rust",
+                icon: "🔥",
+                baseRam: 8,
+                ramPerPlayer: 0.2,
+                modMultipliers: { vanilla: 1.0, light: 1.3, heavy: 1.65 },
+                cpuNote: "CPU haute fréquence indispensable pour les entités et wipes",
+                storageNote: "SSD NVMe rapide pour accélérer les redémarrages serveur",
+                tips: {
+                    vanilla: "Sur Rust, la taille de la carte (map size) consomme déjà 6 à 8 Go à vide. Ne descendez pas en dessous pour éviter les crashs au wipe.",
+                    light: "Avec Oxide/uMod et quelques plugins de confort (x2, kits), 12 Go offrent une bonne marge pour garder des FPS serveur stables.",
+                    heavy: "Un serveur Rust fortement moddé avec de nombreux joueurs et constructions exige une grosse capacité RAM et un CPU dédié performant."
+                }
+            },
+            ark: {
+                id: "ark",
+                name: "ARK: Survival Ascended",
+                icon: "🦖",
+                baseRam: 12,
+                ramPerPlayer: 0.3,
+                modMultipliers: { vanilla: 1.0, light: 1.25, heavy: 1.55 },
+                cpuNote: "Processeur puissant haute fréquence fortement recommandé",
+                storageNote: "SSD NVMe avec espace disque généreux (maps volumineuses)",
+                tips: {
+                    vanilla: "ARK: Survival Ascended est l'un des jeux les plus gourmands du marché. 12 à 16 Go sont nécessaires même pour un petit groupe.",
+                    light: "L'ajout de mods QOL ou de dinos supplémentaires fait vite grimper l'utilisation mémoire : prévoyez au moins 16 Go.",
+                    heavy: "Pour un serveur ARK très moddé ou en cluster, visez 24 à 32 Go pour éviter les redémarrages forcés par manque de mémoire."
+                }
+            }
+        };
+
+        // Paliers standards de RAM utilisés par les hébergeurs
+        const RAM_TIERS = [4, 6, 8, 12, 16, 24, 32];
+
+        // Données des 3 hébergeurs comparés
+        const HOSTS = [
+            {
+                id: "hostinger",
+                name: "Hostinger",
+                subtitle: "Game Panel / VPS Gaming",
+                idealFor: "Rapport qualité/prix & Puissance VPS",
+                strengths: [
+                    "Excellent prix au Go de RAM (très rentable dès 8-16 Go)",
+                    "Ressources VPS dédiées, SSD NVMe et contrôle total",
+                    "Permet de changer de jeu ou d'héberger plusieurs serveurs"
+                ],
+                limit: "Demande un petit temps de prise en main pour certains modpacks très spécifiques.",
+                getPlanName: (ram) => `Game Panel ${ram} Go (VPS)`,
+                url: AFFILIATE_LINKS.hostinger
+            },
+            {
+                id: "apex",
+                name: "Apex Hosting",
+                subtitle: "Hébergeur clé en main",
+                idealFor: "Simplicité & Modpacks en 1 clic",
+                strengths: [
+                    "Installation de centaines de modpacks en 1 clic",
+                    "Interface très claire pensée pour les débutants",
+                    "Support technique réactif disponible 24/7"
+                ],
+                limit: "Tarif mensuel un peu plus élevé à quantité de RAM égale.",
+                getPlanName: (ram) => `Forfait ${ram} Go Clé en main`,
+                url: AFFILIATE_LINKS.apex
+            },
+            {
+                id: "shockbyte",
+                name: "Shockbyte",
+                subtitle: "Spécialiste serveurs de jeux",
+                idealFor: "Petit budget & Grand catalogue",
+                strengths: [
+                    "Tarifs d'entrée très accessibles pour démarrer",
+                    "Large catalogue de jeux supportés (Minecraft, ARK, Rust…)",
+                    "Mise en ligne rapide avec protection DDoS incluse"
+                ],
+                limit: "Le support client peut parfois être plus lent aux heures de pointe.",
+                getPlanName: (ram) => `Serveur ${ram} Go Standard`,
+                url: AFFILIATE_LINKS.shockbyte
+            }
+        ];
+
+        /* ==========================================================================
+           ÉTAT DE L'APPLICATION
+           ========================================================================== */
+        const state = {
+            game: "minecraft",
+            players: 10,
+            modLevel: "light",
+            priority: "value"
+        };
+
+        /* ==========================================================================
+           FONCTIONS UTILITAIRES DE CALCUL
+           ========================================================================== */
+        function snapToRamTier(rawRam) {
+            for (let i = 0; i < RAM_TIERS.length; i++) {
+                if (rawRam <= RAM_TIERS[i]) return RAM_TIERS[i];
+            }
+            return 32;
+        }
+
+        function getNextRamTier(ram) {
+            const idx = RAM_TIERS.indexOf(ram);
+            if (idx === -1 || idx === RAM_TIERS.length - 1) return 32;
+            return RAM_TIERS[idx + 1];
+        }
+
+        function getPrevRamTier(ram, minFloor) {
+            const idx = RAM_TIERS.indexOf(ram);
+            if (idx <= 0) return Math.max(4, minFloor);
+            return Math.max(RAM_TIERS[idx - 1], minFloor);
+        }
+
+        function calculateConfig() {
+            const gameData = GAMES[state.game];
+            const modMult = gameData.modMultipliers[state.modLevel];
+            
+            // Calcul réaliste de la RAM brute
+            const rawRam = (gameData.baseRam + (state.players * gameData.ramPerPlayer)) * modMult;
+            const recommendedRam = snapToRamTier(rawRam);
+            
+            // Plancher minimum réaliste selon le jeu
+            const minFloor = (state.game === "palworld" || state.game === "ark") ? 12 : (state.game === "rust" ? 8 : 4);
+            const minRam = getPrevRamTier(recommendedRam, minFloor);
+            const comfortRam = getNextRamTier(recommendedRam);
+
+            return {
+                recommendedRam,
+                minRam,
+                comfortRam,
+                gameData
+            };
+        }
+
+        // Détermine quel hébergeur reçoit le badge "Meilleur choix pour votre config"
+        function getBestHostId(recommendedRam) {
+            if (state.priority === "ease") {
+                return "apex";
+            }
+            if (state.priority === "perf") {
+                return "hostinger";
+            }
+            // Si priorité = Rapport qualité/prix ("value")
+            // Hostinger brille dès 8 Go ou sur les gros jeux (Palworld, ARK, FiveM), Shockbyte est très compétitif sur les petits forfaits 4-6 Go
+            if (recommendedRam <= 6 && (state.game === "minecraft" || state.game === "valheim")) {
+                return "shockbyte";
+            }
+            return "hostinger";
+        }
+
+        /* ==========================================================================
+           RENDU DE L'INTERFACE
+           ========================================================================== */
+        function renderGameButtons() {
+            const container = document.getElementById("game-grid");
+            container.innerHTML = "";
+
+            Object.values(GAMES).forEach(g => {
+                const isSelected = state.game === g.id;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                    isSelected
+                        ? "bg-amber-500/15 border-amber-500 text-white shadow-sm"
+                        : "bg-[#0f1117] border-[#262b38] text-gray-300 hover:border-gray-500 hover:text-white"
+                }`;
+                btn.innerHTML = `
+                    <span class="text-xl shrink-0">${g.icon}</span>
+                    <span class="text-xs sm:text-sm font-semibold leading-tight">${g.name}</span>
+                `;
+                btn.addEventListener("click", () => {
+                    state.game = g.id;
+                    updateUI();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function updateToggleStyles() {
+            // Styles des boutons de mods
+            document.querySelectorAll(".mod-btn").forEach(btn => {
+                const active = btn.dataset.mod === state.modLevel;
+                btn.className = `mod-btn text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
+                    active
+                        ? "bg-amber-500/15 border-amber-500 shadow-sm"
+                        : "bg-[#0f1117] border-[#262b38] hover:border-gray-500"
+                }`;
+            });
+
+            // Styles des boutons de priorité
+            document.querySelectorAll(".priority-btn").forEach(btn => {
+                const active = btn.dataset.priority === state.priority;
+                btn.className = `priority-btn text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
+                    active
+                        ? "bg-emerald-500/15 border-emerald-500 shadow-sm"
+                        : "bg-[#0f1117] border-[#262b38] hover:border-gray-500"
+                }`;
+            });
+
+            // Styles des boutons rapides de joueurs
+            document.querySelectorAll(".quick-player-btn").forEach(btn => {
+                const active = parseInt(btn.dataset.players, 10) === state.players;
+                btn.className = `quick-player-btn px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                    active
+                        ? "bg-amber-500 text-[#0f1117] border-amber-500 font-bold"
+                        : "bg-[#0f1117] border-[#262b38] text-gray-300 hover:border-amber-500/50 hover:text-white"
+                }`;
+            });
+        }
+
+        function renderHostingCards(recommendedRam) {
+            const container = document.getElementById("hosting-cards");
+            const bestHostId = getBestHostId(recommendedRam);
+            
+            // Mettre le meilleur choix en premier sur mobile pour une lecture instantanée
+            const sortedHosts = [...HOSTS].sort((a, b) => (a.id === bestHostId ? -1 : b.id === bestHostId ? 1 : 0));
+
+            container.innerHTML = sortedHosts.map(host => {
+                const isBest = host.id === bestHostId;
+                return `
+                    <article class="flex flex-col justify-between bg-[#171a23] rounded-2xl p-5 sm:p-6 border transition-all ${
+                        isBest
+                            ? "border-amber-500/70 shadow-lg shadow-amber-500/5 ring-1 ring-amber-500/20"
+                            : "border-[#262b38] hover:border-gray-600"
+                    }">
+                        <div class="space-y-4">
+                            <!-- Badge Meilleur choix -->
+                            <div class="flex items-center justify-between gap-2 min-h-[26px]">
+                                ${isBest 
+                                    ? `<span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide bg-amber-500 text-[#0f1117] px-2.5 py-1 rounded-md">★ Meilleur choix pour votre config</span>`
+                                    : `<span class="text-xs font-medium text-gray-400 bg-[#0f1117] border border-[#262b38] px-2.5 py-1 rounded-md">Alternative fiable</span>`
+                                }
+                            </div>
+
+                            <!-- Nom et profil -->
+                            <div>
+                                <h3 class="text-xl font-bold text-white">${host.name}</h3>
+                                <p class="text-xs text-amber-400 font-medium mt-0.5">${host.idealFor}</p>
+                            </div>
+
+                            <!-- Forfait correspondant -->
+                            <div class="bg-[#0f1117] border border-[#262b38] rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+                                <span class="text-xs text-gray-400">Forfait conseillé</span>
+                                <span class="text-sm font-bold text-white">${host.getPlanName(recommendedRam)}</span>
+                            </div>
+
+                            <!-- Points forts -->
+                            <ul class="space-y-2 text-sm text-gray-300">
+                                ${host.strengths.map(s => `
+                                    <li class="flex items-start gap-2">
+                                        <span class="text-emerald-400 font-bold shrink-0">✓</span>
+                                        <span class="leading-snug">${s}</span>
+                                    </li>
+                                `).join("")}
+                            </ul>
+
+                            <!-- Limite honnête -->
+                            <div class="text-xs text-gray-400 bg-[#0f1117]/60 border border-[#262b38] rounded-lg p-3 leading-relaxed">
+                                <strong class="text-gray-300">À savoir :</strong> ${host.limit}
+                            </div>
+                        </div>
+
+                        <!-- Bouton CTA -->
+                        <div class="pt-5 mt-2">
+                            <a href="${host.url}" target="_blank" rel="noopener noreferrer sponsored" class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-sm transition-colors ${
+                                isBest
+                                    ? "bg-amber-500 hover:bg-amber-400 text-[#0f1117]"
+                                    : "bg-[#262b38] hover:bg-[#32394a] text-white"
+                            }">
+                                Voir l'offre ${host.name} →
+                            </a>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function updateUI() {
+            try {
+                renderGameButtons();
+                updateToggleStyles();
+
+                // Mise à jour affichage joueurs
+                document.getElementById("players-display").textContent = `${state.players} joueurs`;
+                document.getElementById("players-slider").value = state.players;
+
+                // Calcul et affichage des résultats
+                const { recommendedRam, minRam, comfortRam, gameData } = calculateConfig();
+
+                document.getElementById("result-ram").textContent = `${recommendedRam} Go`;
+                document.getElementById("result-min-ram").textContent = `${minRam} Go`;
+                document.getElementById("result-comfort-ram").textContent = `${comfortRam} Go`;
+                document.getElementById("result-cpu").textContent = ` ${gameData.cpuNote}`;
+                document.getElementById("result-storage").textContent = ` ${gameData.storageNote}`;
+                document.getElementById("result-explanation").textContent = gameData.tips[state.modLevel];
+
+                document.getElementById("hosting-subtitle").textContent = 
+                    `Offres calibrées pour ${gameData.name} (${state.players} joueurs) avec ${recommendedRam} Go de RAM.`;
+
+                renderHostingCards(recommendedRam);
+            } catch (err) {
+                console.error("Erreur lors de la mise à jour du calculateur :", err);
+            }
+        }
+
+        /* ==========================================================================
+           INITIALISATION DES ÉVÉNEMENTS
+           ========================================================================== */
+        document.addEventListener("DOMContentLoaded", () => {
+            // Slider joueurs
+            const slider = document.getElementById("players-slider");
+            slider.addEventListener("input", (e) => {
+                state.players = parseInt(e.target.value, 10);
+                updateUI();
+            });
+
+            // Boutons rapides joueurs
+            document.querySelectorAll(".quick-player-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    state.players = parseInt(btn.dataset.players, 10);
+                    updateUI();
+                });
+            });
+
+            // Boutons niveau de mods
+            document.querySelectorAll(".mod-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    state.modLevel = btn.dataset.mod;
+                    updateUI();
+                });
+            });
+
+            // Boutons priorité
+            document.querySelectorAll(".priority-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    state.priority = btn.dataset.priority;
+                    updateUI();
+                });
+            });
+
+            // Accordéon FAQ
+            document.querySelectorAll(".faq-toggle").forEach(toggle => {
+                toggle.addEventListener("click", () => {
+                    const content = toggle.nextElementSibling;
+                    const icon = toggle.querySelector(".faq-icon");
+                    const isHidden = content.classList.contains("hidden");
+
+                    // Ferme les autres réponses pour garder une page propre
+                    document.querySelectorAll(".faq-content").forEach(c => c.classList.add("hidden"));
+                    document.querySelectorAll(".faq-icon").forEach(i => {
+                        i.textContent = "+";
+                        i.classList.remove("rotate-45");
+                    });
+
+                    if (isHidden) {
+                        content.classList.remove("hidden");
+                        icon.textContent = "−";
+                    }
+                });
+            });
+
+            // Année dynamique dans le footer
+            document.getElementById("current-year").textContent = new Date().getFullYear();
+
+            // Premier rendu
+            updateUI();
+        });
+    </script>
+</body>
+</html>

@@ -286,8 +286,6 @@
                 <p>
                     <strong class="text-gray-200">Transparence :</strong> Ce calculateur estime vos besoins à partir des caractéristiques techniques des jeux et des retours de la communauté, sans test en laboratoire. Certains liens présents sur cette page sont des liens affiliés : si vous commandez via ces liens, je touche une commission sans aucun surcoût pour vous.
                 </p>
-                <p class="mt-2 text-xs text-gray-400">
-  Remises ponctuelles possibles chez Shockbyte (ex. jusqu'à -25 % selon la période ou la formule).
 </p>
 
 
@@ -771,6 +769,11 @@
                         </div>
 
                         <!-- Bouton CTA -->
+                        ${host.id === "shockbyte"
+  ? `<p class="text-xs text-amber-300/90 mt-3 leading-snug">Remises ponctuelles possibles chez Shockbyte (ex. jusqu'à -25 % selon la période ou la formule).</p>`
+  : ""}
+
+
                         <div class="pt-5 mt-2">
                             <a href="${host.url}" target="_blank" rel="noopener noreferrer sponsored" class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-sm transition-colors ${
                                 isBest
